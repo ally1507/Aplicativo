@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Productos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f7f6f3;
+      --surface:   #ffffff;
+      --border:    #e4e2dc;
+      --text:      #1a1a1a;
+      --muted:     #888580;
+      --accent:    #1a1a1a;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.5rem;
+      max-width: 860px;
+      margin: 0 auto 2.5rem;
+      align-items: start;
+    }
+
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+    .panel-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+      resize: none;
+    }
+    .field input:focus,
+    .field textarea:focus { border-color: #999; }
+
+    .add-btn {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      margin-top: 4px;
+    }
+    .add-btn:hover { opacity: 0.82; }
+    .add-btn:active { transform: scale(0.99); }
+
+    .divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-top: 2rem;
+    }
+    .divider-line { width: 1px; flex: 1; background: var(--border); }
+    .divider-arrow { font-size: 16px; color: var(--muted); }
+
+    .preview-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+    #preview-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .preview-empty {
+      text-align: center;
+      color: #ccc;
+      font-size: 13px;
+      padding: 2rem 0;
+    }
+    .preview-empty span { display: block; font-size: 32px; margin-bottom: 8px; }
+
+    .section {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .count-badge {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 11px;
+      padding: 2px 9px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .clear-btn {
+      background: transparent;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .clear-btn:hover { color: #c0392b; }
+
+    #cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+    #cards-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 0;
+      color: #ccc;
+      font-size: 13px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+    #cards-empty span { display: block; font-size: 28px; margin-bottom: 8px; }
+
+    .card-wrapper { position: relative; }
+    .delete-card-btn {
+      position: absolute;
+      top: 10px; right: 10px;
+      z-index: 10;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid #ddd;
+      border-radius: 50%;
+      width: 28px; height: 28px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #888;
+      opacity: 0;
+      transition: opacity 0.2s, color 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .delete-card-btn:hover { color: #c0392b; }
+
+    @media (max-width: 640px) {
+      .top-grid { grid-template-columns: 1fr; }
+      .divider { flex-direction: row; padding-top: 0; height: 24px; }
+      .divider-line { flex: 1; height: 1px; width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Gestor de Productos</h1>
+    <p>Agrega, visualiza y guarda tus productos dinámicamente</p>
+  </header>
+
+  <div class="top-grid">
+
+    <!-- FORMULARIO -->
+    <div class="form-panel">
+      <p class="panel-label">Formulario</p>
+      <form id="product-form" novalidate>
+        <div class="field">
+          <label for="inp-titulo">Nombre</label>
+          <input type="text" id="inp-titulo" placeholder="Nombre del producto" maxlength="60" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="inp-desc">Descripción</label>
+          <textarea id="inp-desc" rows="3" placeholder="Descripción breve del producto"></textarea>
+        </div>
+        <div class="field">
+          <label for="inp-img">Imagen <span style="font-weight:400;color:#bbb">(URL)</span></label>
+          <input type="url" id="inp-img" placeholder="https://..." autocomplete="off" />
+        </div>
+        <button type="submit" class="add-btn">+ Agregar producto</button>
+      </form>
+    </div>
+
+    <!-- DIVISOR -->
+    <div class="divider" aria-hidden="true">
+      <div class="divider-line"></div>
+      <span class="divider-arrow">→</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- VISTA PREVIA -->
+    <div class="preview-wrap">
+      <p class="panel-label">Vista previa</p>
+      <div id="preview-panel">
+        <div class="preview-empty">
+          <span></span>
+          Escribe arriba para ver la vista previa
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TARJETAS GUARDADAS -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title">
+        Productos guardados
+        <span class="count-badge" id="count-badge">0</span>
+      </div>
+      <button class="clear-btn" id="btn-clear">✕ Limpiar todo</button>
+    </div>
+    <div id="cards-container">
+      <div id="cards-empty">
+        <span></span>
+        Aún no hay productos. ¡Agrega el primero!
+      </div>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
